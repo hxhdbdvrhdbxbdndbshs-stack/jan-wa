@@ -11,7 +11,7 @@
     body {
       min-height: 100dvh; background: #040308; color: #f8fafc; font-family: 'IBM Plex Sans Thai', sans-serif;
       overflow-x: hidden; overflow-y: auto; display: flex; justify-content: center; align-items: flex-start;
-      padding: 64px 14px 92px; position: relative;
+      padding: 122px 14px 42px; position: relative;
     }
     canvas#cinemaCanvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
     .hud-header {
@@ -90,7 +90,7 @@
     .step-dots { display: flex; justify-content: center; gap: 6px; margin-top: 10px; }
     .dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.2); }
     .dot.on { width: 18px; border-radius: 10px; background: var(--amber); }
-    .ny-stage { position: fixed; inset: 0; z-index: 30; display: none; flex-direction: column; justify-content: space-between; align-items: center; padding: 58px 14px 82px; pointer-events: none; opacity: 0; transition: opacity 1.4s ease; }
+    .ny-stage { position: fixed; inset: 0; z-index: 30; display: none; flex-direction: column; justify-content: space-between; align-items: center; padding: 118px 14px 24px; pointer-events: none; opacity: 0; transition: opacity 1.4s ease; }
     .ny-stage.show { display: flex; opacity: 1; }
     .ny-title { text-align: center; }
     .ny-title .en { font-family: 'Cinzel', serif; font-size: 0.88rem; letter-spacing: 4px; color: var(--rose); }
@@ -102,14 +102,14 @@
     .reply-box input { flex: 1; padding: 7px 12px; border-radius: 50px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.5); color: #fff; font-family: 'IBM Plex Sans Thai', sans-serif; font-size: 0.78rem; outline: none; }
     .reply-box button { padding: 7px 13px; border-radius: 50px; border: 1px solid var(--amber); background: transparent; color: var(--gold); font-size: 0.76rem; cursor: pointer; }
 
-    /* แถบเนื้อเพลงซิงก์ตามจังหวะเพลงด้านล่าง */
+    /* แถบเนื้อเพลงอยู่ด้านบนสุดใต้ WA • JANE */
     .lyric-bar {
-      position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%);
-      width: 92%; max-width: 445px; background: rgba(12, 8, 16, 0.88);
+      position: fixed; top: 54px; left: 50%; transform: translateX(-50%);
+      width: 92%; max-width: 445px; background: rgba(12, 8, 16, 0.9);
       backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(252, 246, 186, 0.35); border-radius: 18px;
-      padding: 7px 14px; text-align: center; z-index: 40;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.85); pointer-events: none;
+      border: 1px solid rgba(252, 246, 186, 0.38); border-radius: 16px;
+      padding: 6px 12px; text-align: center; z-index: 34;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.85); pointer-events: none;
     }
     .lyric-line-1 { font-size: 0.86rem; font-weight: 500; color: #fcf6ba; margin-bottom: 1px; }
     .lyric-line-2 { font-size: 0.74rem; font-weight: 300; color: #ff758f; }
@@ -411,36 +411,36 @@
       document.getElementById('nyWishText').innerHTML = "<b style='color:#ff758f;'>ข้อความจากเจนถึงเค้า:</b><br>\"" + n + "\"<br><span style='color:#fcf6ba;font-size:0.76rem;'>(แคปหน้าจอนี้ส่งให้เค้าได้เลยนะ)</span>";
       document.getElementById('janeReplyInput').value = '';
     }
-    // ตารางเนื้อเพลง ช่วงที่ดีที่สุด - BOYdPOD (ตรงตามเนื้อร้องทุกท่อน)
+    // ตารางเนื้อเพลง ช่วงที่ดีที่สุด - BOYdPOD (เร่งเวลาให้ตรงกับเสียงร้อง)
     const lyricsTimeline = new Array(
       { t: 0,   m: "♪ ช่วงที่ดีที่สุด — BOYdPOD ♪", s: "ตั้งใจทำให้เจนเลยนะ..." },
-      { t: 15,  m: "เดินจับมือกัน ทุกข์สุขด้วยกัน", s: "หัวเราะร้องไห้ด้วยกันมานานเท่าไหร่" },
-      { t: 24,  m: "ฉันไม่เคยลืมจากใจ", s: "วันที่เรายิ้ม วันที่ทะเลาะ" },
-      { t: 33,  m: "ภาพวันและคืนเหล่านั้น", s: "จะยังงดงามไม่เคยเปลี่ยนไป" },
-      { t: 42,  m: "ยังคงเป็นดั่งเหมือนกับเมื่อวาน", s: "อยู่ในส่วนลึกความทรงจำ" },
-      { t: 51,  m: "แต่ต่างกันแค่เพียงในตอนนี้", s: "ฉันนั้นไม่ได้มีเธออยู่ข้างข้าง" },
-      { t: 60,  m: "เหมือนวันที่เราเคยเดินข้ามผ่าน", s: "ทุกทุกสิ่ง ทุกทุกอย่างมาด้วยกัน" },
-      { t: 70,  m: "นับเป็นช่วงชีวิตที่ดีที่สุด", s: "แม้เป็นแค่เพียงเวลาสั้นสั้น" },
-      { t: 79,  m: "ที่เคยเกิดขึ้นกับฉัน...", s: "เพราะเธอ 🤍" },
-      { t: 92,  m: "เพลงและของขวัญ ตั๋วจากโรงหนัง", s: "จดหมายที่ส่งให้กันในวันที่ห่าง" },
-      { t: 101, m: "ฉันนั้นยังคงเก็บไว้", s: "วันที่เหนื่อยล้า ถ้อยคำที่ปลอบใจ" },
-      { t: 110, m: "ภาพวันและคืนเหล่านั้น", s: "จะยังงดงามไม่เคยเปลี่ยนไป" },
-      { t: 119, m: "ยังคงเป็นดั่งเหมือนกับเมื่อวาน", s: "อยู่ในส่วนลึกความทรงจำ" },
-      { t: 128, m: "แต่ต่างกันแค่เพียงในตอนนี้ (ในตอนนี้)", s: "ฉันนั้นไม่ได้มีเธออยู่ข้างข้าง" },
-      { t: 137, m: "เหมือนวันที่เราเคยเดินข้ามผ่าน", s: "ทุกทุกสิ่ง ทุกทุกอย่างมาด้วยกัน" },
-      { t: 147, m: "นับเป็นช่วงชีวิตที่ดีที่สุด", s: "แม้เป็นแค่เพียงเวลาสั้นสั้น" },
-      { t: 156, m: "แต่ก็เคยเกิดขึ้นกับฉัน...", s: "เพราะเธอ 🤍" },
-      { t: 165, m: "ไม่รู้ว่าเธอ...", s: "ไม่รู้ว่าจะได้ยินเพลงนี้รึยัง" },
-      { t: 173, m: "อยากจะให้เธอ (ฮื้อ ฮือ) ช่วยมารับฟัง", s: "ว่าฉันนั้นคิดถึง ฮ้า..." },
-      { t: 182, m: "นานานาน้า ฮาฮาฮ้า ฮาฮาฮา อาอา", s: "ฉันนั้นไม่ได้มีเธออยู่ข้างข้าง" },
-      { t: 192, m: "เหมือนวันที่เราเคยเดินข้ามผ่าน", s: "ทุกทุกสิ่ง ทุกทุกอย่างมาด้วยกัน" },
-      { t: 202, m: "นับเป็นช่วงชีวิตที่ดีที่สุด", s: "แม้เป็นแค่เพียงเวลาสั้นสั้น ที่เคยเกิดขึ้นกับฉัน" },
-      { t: 212, m: "ฉันนั้นไม่ได้มีเธออยู่ข้างข้าง", s: "เหมือนวันที่เราเคยเดินข้ามผ่าน" },
-      { t: 221, m: "ทุกทุกสิ่ง ทุกทุกสิ่ง ทุกทุกอย่างมาด้วยกัน", s: "นับเป็นช่วงชีวิตที่ดีที่สุด" },
-      { t: 231, m: "แม้เป็นแค่เพียงเวลาสั้นสั้น", s: "แต่ก็เคยเกิดขึ้นกับฉันเพราะเธอ..." },
-      { t: 241, m: "เอ้อเฮอ เพราะเธอ...", s: "ทุกทุกสิ่ง ทุกทุกอย่าง ก็ผ่านมาด้วยกัน (นาฮ้า)" },
-      { t: 251, m: "นับเป็นช่วงชีวิตที่ดีที่สุด (เพราะเธอ)", s: "แม้เป็นแค่เพียงเวลาสั้นสั้น (เพราะเธอ เออ)" },
-      { t: 260, m: "แต่ก็เคยเกิดขึ้นกับฉันเพราะเธอ", s: "นับเป็นช่วงชีวิตที่ดีที่สุด แม้เป็นแค่เพียงเวลาสั้นสั้น (เพราะเธอ) 🤍" }
+      { t: 9,   m: "เดินจับมือกัน ทุกข์สุขด้วยกัน", s: "หัวเราะร้องไห้ด้วยกันมานานเท่าไหร่" },
+      { t: 18,  m: "ฉันไม่เคยลืมจากใจ", s: "วันที่เรายิ้ม วันที่ทะเลาะ" },
+      { t: 27,  m: "ภาพวันและคืนเหล่านั้น", s: "จะยังงดงามไม่เคยเปลี่ยนไป" },
+      { t: 36,  m: "ยังคงเป็นดั่งเหมือนกับเมื่อวาน", s: "อยู่ในส่วนลึกความทรงจำ" },
+      { t: 45,  m: "แต่ต่างกันแค่เพียงในตอนนี้", s: "ฉันนั้นไม่ได้มีเธออยู่ข้างข้าง" },
+      { t: 54,  m: "เหมือนวันที่เราเคยเดินข้ามผ่าน", s: "ทุกทุกสิ่ง ทุกทุกอย่างมาด้วยกัน" },
+      { t: 64,  m: "นับเป็นช่วงชีวิตที่ดีที่สุด", s: "แม้เป็นแค่เพียงเวลาสั้นสั้น" },
+      { t: 73,  m: "ที่เคยเกิดขึ้นกับฉัน...", s: "เพราะเธอ 🤍" },
+      { t: 86,  m: "เพลงและของขวัญ ตั๋วจากโรงหนัง", s: "จดหมายที่ส่งให้กันในวันที่ห่าง" },
+      { t: 95,  m: "ฉันนั้นยังคงเก็บไว้", s: "วันที่เหนื่อยล้า ถ้อยคำที่ปลอบใจ" },
+      { t: 104, m: "ภาพวันและคืนเหล่านั้น", s: "จะยังงดงามไม่เคยเปลี่ยนไป" },
+      { t: 113, m: "ยังคงเป็นดั่งเหมือนกับเมื่อวาน", s: "อยู่ในส่วนลึกความทรงจำ" },
+      { t: 122, m: "แต่ต่างกันแค่เพียงในตอนนี้ (ในตอนนี้)", s: "ฉันนั้นไม่ได้มีเธออยู่ข้างข้าง" },
+      { t: 131, m: "เหมือนวันที่เราเคยเดินข้ามผ่าน", s: "ทุกทุกสิ่ง ทุกทุกอย่างมาด้วยกัน" },
+      { t: 141, m: "นับเป็นช่วงชีวิตที่ดีที่สุด", s: "แม้เป็นแค่เพียงเวลาสั้นสั้น" },
+      { t: 150, m: "แต่ก็เคยเกิดขึ้นกับฉัน...", s: "เพราะเธอ 🤍" },
+      { t: 159, m: "ไม่รู้ว่าเธอ...", s: "ไม่รู้ว่าจะได้ยินเพลงนี้รึยัง" },
+      { t: 167, m: "อยากจะให้เธอ (ฮื้อ ฮือ) ช่วยมารับฟัง", s: "ว่าฉันนั้นคิดถึง ฮ้า..." },
+      { t: 176, m: "นานานาน้า ฮาฮาฮ้า ฮาฮาฮา อาอา", s: "ฉันนั้นไม่ได้มีเธออยู่ข้างข้าง" },
+      { t: 186, m: "เหมือนวันที่เราเคยเดินข้ามผ่าน", s: "ทุกทุกสิ่ง ทุกทุกอย่างมาด้วยกัน" },
+      { t: 196, m: "นับเป็นช่วงชีวิตที่ดีที่สุด", s: "แม้เป็นแค่เพียงเวลาสั้นสั้น ที่เคยเกิดขึ้นกับฉัน" },
+      { t: 206, m: "ฉันนั้นไม่ได้มีเธออยู่ข้างข้าง", s: "เหมือนวันที่เราเคยเดินข้ามผ่าน" },
+      { t: 215, m: "ทุกทุกสิ่ง ทุกทุกสิ่ง ทุกทุกอย่างมาด้วยกัน", s: "นับเป็นช่วงชีวิตที่ดีที่สุด" },
+      { t: 225, m: "แม้เป็นแค่เพียงเวลาสั้นสั้น", s: "แต่ก็เคยเกิดขึ้นกับฉันเพราะเธอ..." },
+      { t: 235, m: "เอ้อเฮอ เพราะเธอ...", s: "ทุกทุกสิ่ง ทุกทุกอย่าง ก็ผ่านมาด้วยกัน (นาฮ้า)" },
+      { t: 245, m: "นับเป็นช่วงชีวิตที่ดีที่สุด (เพราะเธอ)", s: "แม้เป็นแค่เพียงเวลาสั้นสั้น (เพราะเธอ เออ)" },
+      { t: 254, m: "แต่ก็เคยเกิดขึ้นกับฉันเพราะเธอ", s: "นับเป็นช่วงชีวิตที่ดีที่สุด แม้เป็นแค่เพียงเวลาสั้นสั้น (เพราะเธอ) 🤍" }
     );
 
     const songPlayer = document.getElementById('bgAudio');
@@ -538,7 +538,7 @@
         const el = (now - holoEpoch) / 1000; if (!drag) rY += 0.006;
         const cY = Math.cos(rY), sY = Math.sin(rY), cX = Math.cos(rX), sX = Math.sin(rX);
         const pulse = el > 5.8 ? (1 + Math.sin(now * 0.004) * 0.045) : 1;
-        const sv = Math.min(canvas.width, canvas.height) * 0.34 * pulse, cx = canvas.width / 2, cy = canvas.height * 0.42;
+        const sv = Math.min(canvas.width, canvas.height) * 0.34 * pulse, cx = canvas.width / 2, cy = canvas.height * 0.48;
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
 
         for (let p = 0; p < holoNodes.length; p++) {
