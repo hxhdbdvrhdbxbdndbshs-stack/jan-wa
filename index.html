@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>WA &amp; JANE — Bespoke Edition</title>
+  <title>WA &amp; JANE — ช่วงที่ดีที่สุด</title>
   <link href="https://googleapis.com" rel="stylesheet">
   <style>
     :root { --gold: #fcf6ba; --amber: #d4af37; --rose: #ff758f; --glass: rgba(14, 10, 18, 0.85); }
@@ -11,7 +11,7 @@
     body {
       min-height: 100dvh; background: #040308; color: #f8fafc; font-family: 'IBM Plex Sans Thai', sans-serif;
       overflow-x: hidden; overflow-y: auto; display: flex; justify-content: center; align-items: flex-start;
-      padding: 66px 14px 48px; position: relative;
+      padding: 64px 14px 92px; position: relative;
     }
     canvas#cinemaCanvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
     .hud-header {
@@ -68,7 +68,7 @@
     .cur { display: inline-block; width: 1.5px; height: 1em; background: var(--gold); vertical-align: middle; margin-left: 3px; animation: blink 0.8s infinite; }
     @keyframes blink { 0%,49% { opacity: 1; } 50%,100% { opacity: 0; } }
     .ios-chat {
-      width: 100%; height: 220px; background: rgba(6, 6, 12, 0.76); border: 1px solid rgba(255,255,255,0.12);
+      width: 100%; height: 215px; background: rgba(6, 6, 12, 0.76); border: 1px solid rgba(255,255,255,0.12);
       border-radius: 20px; padding: 11px; margin-bottom: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; text-align: left; scroll-behavior: smooth; cursor: pointer;
     }
     .ios-chat.rain-theme { background: linear-gradient(180deg, rgba(15, 23, 42, 0.78), rgba(9, 13, 26, 0.9)); border-color: rgba(125, 211, 252, 0.25); }
@@ -81,7 +81,7 @@
     .bbl.jane { align-self: flex-start; background: rgba(255,255,255,0.1); color: #f8fafc; border-bottom-left-radius: 4px; }
     .bbl.emo { background: transparent !important; border: none !important; font-size: 1.45rem; padding: 2px 4px; }
     .backspace-box { width: 100%; background: rgba(8,8,14,0.84); border: 1px solid rgba(255,255,255,0.14); border-radius: 20px; padding: 12px; margin-bottom: 12px; text-align: left; cursor: pointer; }
-    .faded-log { min-height: 105px; max-height: 165px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; padding-right: 4px; scroll-behavior: smooth; }
+    .faded-log { min-height: 105px; max-height: 160px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; padding-right: 4px; scroll-behavior: smooth; }
     .faded-msg { align-self: flex-end; max-width: 92%; padding: 7px 11px; border-radius: 14px; border: 1px dashed rgba(255,255,255,0.3); background: rgba(255,255,255,0.04); color: rgba(248,250,252,0.78); font-size: 0.8rem; line-height: 1.38; }
     .input-mock { display: flex; align-items: center; justify-content: space-between; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.18); border-radius: 50px; padding: 7px 13px; font-size: 0.8rem; color: var(--gold); min-height: 36px; }
     .mock-status { font-size: 0.65rem; color: rgba(255,255,255,0.55); margin-top: 5px; text-align: right; font-style: italic; }
@@ -90,22 +90,39 @@
     .step-dots { display: flex; justify-content: center; gap: 6px; margin-top: 10px; }
     .dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.2); }
     .dot.on { width: 18px; border-radius: 10px; background: var(--amber); }
-    .ny-stage { position: fixed; inset: 0; z-index: 30; display: none; flex-direction: column; justify-content: space-between; align-items: center; padding: 62px 14px 22px; pointer-events: none; opacity: 0; transition: opacity 1.4s ease; }
+    .ny-stage { position: fixed; inset: 0; z-index: 30; display: none; flex-direction: column; justify-content: space-between; align-items: center; padding: 58px 14px 82px; pointer-events: none; opacity: 0; transition: opacity 1.4s ease; }
     .ny-stage.show { display: flex; opacity: 1; }
     .ny-title { text-align: center; }
-    .ny-title .en { font-family: 'Cinzel', serif; font-size: 0.9rem; letter-spacing: 4px; color: var(--rose); }
-    .ny-title h1 { font-size: 1.62rem; color: var(--gold); text-shadow: 0 0 25px rgba(212,175,55,0.65); }
-    .ny-title p { font-size: 0.8rem; color: #e2e8f0; font-weight: 300; }
-    .ny-panel { pointer-events: auto; width: 100%; max-width: 440px; background: rgba(12,10,18,0.88); backdrop-filter: blur(20px); border: 1px solid rgba(212,175,55,0.38); border-radius: 24px; padding: 14px 16px; text-align: center; box-shadow: 0 25px 60px rgba(0,0,0,0.92); }
-    .ny-panel p { font-size: 0.82rem; line-height: 1.58; color: #f8fafc; font-weight: 300; margin-bottom: 10px; }
-    .reply-box { display: flex; gap: 6px; margin-top: 8px; }
-    .reply-box input { flex: 1; padding: 8px 13px; border-radius: 50px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.5); color: #fff; font-family: 'IBM Plex Sans Thai', sans-serif; font-size: 0.8rem; outline: none; }
-    .reply-box button { padding: 8px 14px; border-radius: 50px; border: 1px solid var(--amber); background: transparent; color: var(--gold); font-size: 0.78rem; cursor: pointer; }
+    .ny-title .en { font-family: 'Cinzel', serif; font-size: 0.88rem; letter-spacing: 4px; color: var(--rose); }
+    .ny-title h1 { font-size: 1.58rem; color: var(--gold); text-shadow: 0 0 25px rgba(212,175,55,0.65); }
+    .ny-title p { font-size: 0.78rem; color: #e2e8f0; font-weight: 300; }
+    .ny-panel { pointer-events: auto; width: 100%; max-width: 440px; background: rgba(12,10,18,0.88); backdrop-filter: blur(20px); border: 1px solid rgba(212,175,55,0.38); border-radius: 22px; padding: 13px 15px; text-align: center; box-shadow: 0 25px 60px rgba(0,0,0,0.92); }
+    .ny-panel p { font-size: 0.8rem; line-height: 1.55; color: #f8fafc; font-weight: 300; margin-bottom: 8px; }
+    .reply-box { display: flex; gap: 6px; margin-top: 7px; }
+    .reply-box input { flex: 1; padding: 7px 12px; border-radius: 50px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.5); color: #fff; font-family: 'IBM Plex Sans Thai', sans-serif; font-size: 0.78rem; outline: none; }
+    .reply-box button { padding: 7px 13px; border-radius: 50px; border: 1px solid var(--amber); background: transparent; color: var(--gold); font-size: 0.76rem; cursor: pointer; }
+
+    /* แถบเนื้อเพลงซิงก์ตามจังหวะเพลงด้านล่าง */
+    .lyric-bar {
+      position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%);
+      width: 92%; max-width: 445px; background: rgba(12, 8, 16, 0.88);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(252, 246, 186, 0.35); border-radius: 18px;
+      padding: 7px 14px; text-align: center; z-index: 40;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.85); pointer-events: none;
+    }
+    .lyric-line-1 { font-size: 0.86rem; font-weight: 500; color: #fcf6ba; margin-bottom: 1px; }
+    .lyric-line-2 { font-size: 0.74rem; font-weight: 300; color: #ff758f; }
   </style>
 </head>
 <body>
   <canvas id="cinemaCanvas"></canvas>
   <audio id="bgAudio" src="song.mp3" preload="auto" loop></audio>
+
+  <div class="lyric-bar" id="lyricBar">
+    <div class="lyric-line-1" id="lyricMain">♪ ช่วงที่ดีที่สุด — BOYdPOD ♪</div>
+    <div class="lyric-line-2" id="lyricSub">แตะเปิดเรื่องราวเพื่อฟังเพลงและอ่านเนื้อเพลงไปด้วยกัน</div>
+  </div>
 
   <div class="portal-screen" id="portalScreen">
     <div class="portal-ring" onclick="enterExhibition()">
@@ -394,6 +411,49 @@
       document.getElementById('nyWishText').innerHTML = "<b style='color:#ff758f;'>ข้อความจากเจนถึงเค้า:</b><br>\"" + n + "\"<br><span style='color:#fcf6ba;font-size:0.76rem;'>(แคปหน้าจอนี้ส่งให้เค้าได้เลยนะ)</span>";
       document.getElementById('janeReplyInput').value = '';
     }
+    // ตารางเนื้อเพลง ช่วงที่ดีที่สุด - BOYdPOD (ตรงตามเนื้อร้องทุกท่อน)
+    const lyricsTimeline = new Array(
+      { t: 0,   m: "♪ ช่วงที่ดีที่สุด — BOYdPOD ♪", s: "ตั้งใจทำให้เจนเลยนะ..." },
+      { t: 15,  m: "เดินจับมือกัน ทุกข์สุขด้วยกัน", s: "หัวเราะร้องไห้ด้วยกันมานานเท่าไหร่" },
+      { t: 24,  m: "ฉันไม่เคยลืมจากใจ", s: "วันที่เรายิ้ม วันที่ทะเลาะ" },
+      { t: 33,  m: "ภาพวันและคืนเหล่านั้น", s: "จะยังงดงามไม่เคยเปลี่ยนไป" },
+      { t: 42,  m: "ยังคงเป็นดั่งเหมือนกับเมื่อวาน", s: "อยู่ในส่วนลึกความทรงจำ" },
+      { t: 51,  m: "แต่ต่างกันแค่เพียงในตอนนี้", s: "ฉันนั้นไม่ได้มีเธออยู่ข้างข้าง" },
+      { t: 60,  m: "เหมือนวันที่เราเคยเดินข้ามผ่าน", s: "ทุกทุกสิ่ง ทุกทุกอย่างมาด้วยกัน" },
+      { t: 70,  m: "นับเป็นช่วงชีวิตที่ดีที่สุด", s: "แม้เป็นแค่เพียงเวลาสั้นสั้น" },
+      { t: 79,  m: "ที่เคยเกิดขึ้นกับฉัน...", s: "เพราะเธอ 🤍" },
+      { t: 92,  m: "เพลงและของขวัญ ตั๋วจากโรงหนัง", s: "จดหมายที่ส่งให้กันในวันที่ห่าง" },
+      { t: 101, m: "ฉันนั้นยังคงเก็บไว้", s: "วันที่เหนื่อยล้า ถ้อยคำที่ปลอบใจ" },
+      { t: 110, m: "ภาพวันและคืนเหล่านั้น", s: "จะยังงดงามไม่เคยเปลี่ยนไป" },
+      { t: 119, m: "ยังคงเป็นดั่งเหมือนกับเมื่อวาน", s: "อยู่ในส่วนลึกความทรงจำ" },
+      { t: 128, m: "แต่ต่างกันแค่เพียงในตอนนี้ (ในตอนนี้)", s: "ฉันนั้นไม่ได้มีเธออยู่ข้างข้าง" },
+      { t: 137, m: "เหมือนวันที่เราเคยเดินข้ามผ่าน", s: "ทุกทุกสิ่ง ทุกทุกอย่างมาด้วยกัน" },
+      { t: 147, m: "นับเป็นช่วงชีวิตที่ดีที่สุด", s: "แม้เป็นแค่เพียงเวลาสั้นสั้น" },
+      { t: 156, m: "แต่ก็เคยเกิดขึ้นกับฉัน...", s: "เพราะเธอ 🤍" },
+      { t: 165, m: "ไม่รู้ว่าเธอ...", s: "ไม่รู้ว่าจะได้ยินเพลงนี้รึยัง" },
+      { t: 173, m: "อยากจะให้เธอ (ฮื้อ ฮือ) ช่วยมารับฟัง", s: "ว่าฉันนั้นคิดถึง ฮ้า..." },
+      { t: 182, m: "นานานาน้า ฮาฮาฮ้า ฮาฮาฮา อาอา", s: "ฉันนั้นไม่ได้มีเธออยู่ข้างข้าง" },
+      { t: 192, m: "เหมือนวันที่เราเคยเดินข้ามผ่าน", s: "ทุกทุกสิ่ง ทุกทุกอย่างมาด้วยกัน" },
+      { t: 202, m: "นับเป็นช่วงชีวิตที่ดีที่สุด", s: "แม้เป็นแค่เพียงเวลาสั้นสั้น ที่เคยเกิดขึ้นกับฉัน" },
+      { t: 212, m: "ฉันนั้นไม่ได้มีเธออยู่ข้างข้าง", s: "เหมือนวันที่เราเคยเดินข้ามผ่าน" },
+      { t: 221, m: "ทุกทุกสิ่ง ทุกทุกสิ่ง ทุกทุกอย่างมาด้วยกัน", s: "นับเป็นช่วงชีวิตที่ดีที่สุด" },
+      { t: 231, m: "แม้เป็นแค่เพียงเวลาสั้นสั้น", s: "แต่ก็เคยเกิดขึ้นกับฉันเพราะเธอ..." },
+      { t: 241, m: "เอ้อเฮอ เพราะเธอ...", s: "ทุกทุกสิ่ง ทุกทุกอย่าง ก็ผ่านมาด้วยกัน (นาฮ้า)" },
+      { t: 251, m: "นับเป็นช่วงชีวิตที่ดีที่สุด (เพราะเธอ)", s: "แม้เป็นแค่เพียงเวลาสั้นสั้น (เพราะเธอ เออ)" },
+      { t: 260, m: "แต่ก็เคยเกิดขึ้นกับฉันเพราะเธอ", s: "นับเป็นช่วงชีวิตที่ดีที่สุด แม้เป็นแค่เพียงเวลาสั้นสั้น (เพราะเธอ) 🤍" }
+    );
+
+    const songPlayer = document.getElementById('bgAudio');
+    songPlayer.addEventListener('timeupdate', function() {
+      const sec = songPlayer.currentTime;
+      let activeLyric = lyricsTimeline[0];
+      for (let i = 0; i < lyricsTimeline.length; i++) {
+        if (sec >= lyricsTimeline[i].t) activeLyric = lyricsTimeline[i];
+      }
+      document.getElementById('lyricMain').textContent = activeLyric.m;
+      document.getElementById('lyricSub').textContent = activeLyric.s;
+    });
+
     const canvas = document.getElementById('cinemaCanvas'), ctx = canvas.getContext('2d');
     let envParticles = new Array(), holoNodes = new Array(), bursts = new Array(), holoEpoch = 0;
 
@@ -478,7 +538,7 @@
         const el = (now - holoEpoch) / 1000; if (!drag) rY += 0.006;
         const cY = Math.cos(rY), sY = Math.sin(rY), cX = Math.cos(rX), sX = Math.sin(rX);
         const pulse = el > 5.8 ? (1 + Math.sin(now * 0.004) * 0.045) : 1;
-        const sv = Math.min(canvas.width, canvas.height) * 0.34 * pulse, cx = canvas.width / 2, cy = canvas.height * 0.44;
+        const sv = Math.min(canvas.width, canvas.height) * 0.34 * pulse, cx = canvas.width / 2, cy = canvas.height * 0.42;
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
 
         for (let p = 0; p < holoNodes.length; p++) {
