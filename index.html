@@ -85,6 +85,29 @@
     .faded-msg { align-self: flex-end; max-width: 92%; padding: 7px 11px; border-radius: 14px; border: 1px dashed rgba(255,255,255,0.3); background: rgba(255,255,255,0.04); color: rgba(248,250,252,0.78); font-size: 0.8rem; line-height: 1.38; }
     .input-mock { display: flex; align-items: center; justify-content: space-between; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.18); border-radius: 50px; padding: 7px 13px; font-size: 0.8rem; color: var(--gold); min-height: 36px; }
     .mock-status { font-size: 0.65rem; color: rgba(255,255,255,0.55); margin-top: 5px; text-align: right; font-style: italic; }
+
+    /* กรอบเศษกระจกความทรงจำ 24 ชิ้นแตกกระจายแล้วลอยมาประกบกัน */
+    .shatter-frame {
+      position: relative; width: 256px; height: 256px; margin: 14px auto 16px;
+      border-radius: 20px; border: 1.5px solid rgba(212,175,55,0.35);
+      background: rgba(255,255,255,0.03); transition: box-shadow 0.8s ease, border-color 0.8s ease;
+    }
+    .shatter-frame.healed {
+      border-color: #fcf6ba; box-shadow: 0 0 38px rgba(252,246,186,0.75); overflow: hidden;
+    }
+    .glass-shard {
+      position: absolute; inset: 0;
+      background-image: url('jane.jpg'); background-size: cover; background-position: center;
+      transition: transform 1.15s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.8s ease, filter 0.8s ease;
+      filter: drop-shadow(0 6px 12px rgba(0,0,0,0.85)) brightness(1.08);
+      will-change: transform, opacity;
+    }
+    .glass-shard.joined {
+      transform: translate3d(0, 0, 0) rotate(0deg) scale(1) !important;
+      opacity: 1 !important; filter: none;
+    }
+    .pz-hint { font-size: 0.8rem; color: #cbd5e1; margin-bottom: 8px; min-height: 22px; }
+
     .btn-cinema { width: 100%; padding: 12px 20px; border: none; border-radius: 50px; background: linear-gradient(135deg, #fcf6ba, #d4af37); color: #140a04; font-family: 'IBM Plex Sans Thai', sans-serif; font-size: 0.9rem; font-weight: 600; cursor: pointer; box-shadow: 0 8px 24px rgba(212,175,55,0.35); transition: 0.3s; }
     .btn-cinema.hide { opacity: 0; pointer-events: none; }
     .step-dots { display: flex; justify-content: center; gap: 6px; margin-top: 10px; }
@@ -132,7 +155,7 @@
       <div class="gold-sep"></div>
       <div class="story-txt" id="txt1" onclick="instantComplete(1)"></div>
       <button class="btn-cinema hide" id="btn1" onclick="switchScene(2)">ย้อนดูวันแรกที่เราเจอกัน</button>
-      <div class="step-dots"><div class="dot on"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+      <div class="step-dots"><div class="dot on"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
     </section>
 
     <section class="holo-card" id="step2">
@@ -143,7 +166,7 @@
       <div class="story-txt" id="txt2" style="min-height:42px; margin-bottom:8px;" onclick="instantComplete(2)"></div>
       <div class="ios-chat" id="chatBox1" onclick="instantComplete(2)"></div>
       <button class="btn-cinema hide" id="btn2" onclick="switchScene(3)">วันที่เธอเดินจากไป</button>
-      <div class="step-dots"><div class="dot"></div><div class="dot on"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+      <div class="step-dots"><div class="dot"></div><div class="dot on"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
     </section>
 
     <section class="holo-card" id="step3">
@@ -154,7 +177,7 @@
       <div class="story-txt" id="txt3" style="min-height:42px; margin-bottom:8px;" onclick="instantComplete(3)"></div>
       <div class="ios-chat rain-theme" id="chatBox2" onclick="instantComplete(3)"></div>
       <button class="btn-cinema hide" id="btn3" onclick="switchScene(4)">ข้อความที่ส่งไปไม่ถึงเธอ</button>
-      <div class="step-dots"><div class="dot"></div><div class="dot"></div><div class="dot on"></div><div class="dot"></div><div class="dot"></div></div>
+      <div class="step-dots"><div class="dot"></div><div class="dot"></div><div class="dot on"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
     </section>
     <section class="holo-card" id="step4">
       <button class="fast-btn" id="fast4" onclick="instantComplete(4)">แสดงทั้งหมด ⏩</button>
@@ -170,7 +193,7 @@
         <div class="mock-status" id="mockStatus">พิมพ์ไว้ทุกคืน... แต่สุดท้ายก็กดลบออก</div>
       </div>
       <button class="btn-cinema hide" id="btn4" onclick="switchScene(5)">อ่านต่ออีกนิดนะ</button>
-      <div class="step-dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot on"></div><div class="dot"></div></div>
+      <div class="step-dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot on"></div><div class="dot"></div><div class="dot"></div></div>
     </section>
 
     <section class="holo-card" id="step5">
@@ -179,8 +202,18 @@
       <h2>เค้าขอโทษนะเธอ...</h2>
       <div class="gold-sep"></div>
       <div class="story-txt" id="txt5" onclick="instantComplete(5)"></div>
-      <button class="btn-cinema hide" id="btn5" onclick="launchNewYearHologram()">เปิดคำอวยพรปีใหม่ถึงเจน</button>
-      <div class="step-dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot on"></div></div>
+      <button class="btn-cinema hide" id="btn5" onclick="switchScene(6)">ดูภาพความทรงจำของเรา ✨</button>
+      <div class="step-dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot on"></div><div class="dot"></div></div>
+    </section>
+
+    <section class="holo-card" id="step6">
+      <div class="scene-tag">SCENE 06 &bull; BROKEN TO WHOLE</div>
+      <h2>ภาพความทรงจำที่กำลังกลับมาสมบูรณ์</h2>
+      <div class="gold-sep"></div>
+      <div class="pz-hint" id="pzHint">เศษเสี้ยวความทรงจำกำลังลอยกลับมาประกบติดกัน...</div>
+      <div class="shatter-frame" id="shatterBoard"></div>
+      <button class="btn-cinema hide" id="btn6" onclick="launchNewYearHologram()">เปิดคำอวยพรปีใหม่ถึงเจน</button>
+      <div class="step-dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot on"></div></div>
     </section>
   </main>
 
@@ -207,7 +240,7 @@
       1: "เค้าตั้งใจสร้างพื้นที่ตรงนี้ขึ้นมาให้เธอโดยเฉพาะเลยนะ...\nไม่ได้อยากจะกวนใจหรือกดดันอะไรเธอเลย\nแค่อยากขอเวลาสักไม่กี่นาที ให้เธอได้ลองอ่านความรู้สึกทั้งหมดจากใจเค้า",
       2: "จำได้ไหมวันแรกที่เราคุยกัน...\nวันที่ 20 ตุลาคม ตอน 18:51 น. วันที่เค้าเป็นฝ่ายทักไปตอบสตอรี่เธอเอง",
       3: "จนมาถึงวันที่เธอพิมพ์ข้อความบอกลาเค้า...\nและทุกวันที่ผ่านมา เค้าก็ยังคงทักไปบอกมอนิ่ง บอกให้เธอกินข้าว และรอเธออยู่ตรงนี้เสมอ",
-      5: "เค้าขอโทษจริง ๆ นะเธอ... ที่ผ่านมาทำตัวไม่น่ารักและดูแลความรู้สึกของเธอได้ไม่ดีพอ\nตั้งแต่วันที่ไม่มีเธอ เค้าถึงรู้ว่าเธอสำคัญกับชีวิตเค้ามากแค่ไหน\nและในวาระที่กำลังจะก้าวเข้าสู่ปีใหม่นี้ เค้ามีสิ่งหนึ่งอยากบอกเธอ..."
+      5: "เค้าขอโทษจริง ๆ นะเธอ... ที่ผ่านมาทำตัวไม่น่ารักและดูแลความรู้สึกของเธอได้ไม่ดีพอ\nตั้งแต่วันที่ไม่มีเธอ เค้าถึงรู้ว่าเธอสำคัญกับชีวิตเค้ามากแค่ไหน\nและก่อนจะก้าวเข้าสู่ปีใหม่นี้ เค้ามีภาพความทรงจำหนึ่งอยากให้เธอได้ดู..."
     };
 
     const chatOct20 = new Array(
@@ -243,7 +276,7 @@
       "ขอแค่เธอยังไม่ลืมกัน... กลับมาเริ่มต้นใหม่กับเค้าอีกครั้งได้ไหมเจน",
       "เค้ายังรักและรอการกลับมาของเธออยู่ตรงนี้เสมอเลยนะ 🥺🤍"
     );
-    let tTimer = null, cTimer = null, dTimer = null, bsTimer = null;
+    let tTimer = null, cTimer = null, dTimer = null, bsTimer = null, pzAutoTimer = null;
     let activeSceneNum = 0;
 
     function toggleAudio() {
@@ -304,11 +337,12 @@
     }
 
     function startTyping(step) {
-      clearInterval(tTimer); clearInterval(cTimer); clearTimeout(dTimer); clearInterval(bsTimer);
+      clearInterval(tTimer); clearInterval(cTimer); clearTimeout(dTimer); clearInterval(bsTimer); clearInterval(pzAutoTimer);
       const btn = document.getElementById('btn' + step), fast = document.getElementById('fast' + step);
       if (btn) btn.classList.add('hide');
       if (fast) fast.classList.remove('done');
       if (step === 4) { runBackspaceDrafts(); return; }
+      if (step === 6) { initShatteredJane(); return; }
 
       const box = document.getElementById('txt' + step), str = sceneScripts[step];
       box.innerHTML = '<span class="cur"></span>'; let i = 0;
@@ -362,6 +396,78 @@
       }
       writeAndErase();
     }
+    // ระบบสร้างเศษกระจกเหลี่ยมมุมแหลม 24 ชิ้นแตกกระจาย แล้วลอยหมุนกลับมาประกบติดกันทีละชิ้น
+    function initShatteredJane() {
+      clearInterval(pzAutoTimer);
+      const board = document.getElementById('shatterBoard');
+      board.innerHTML = '';
+      board.classList.remove('healed');
+      document.getElementById('pzHint').textContent = "เศษเสี้ยวความทรงจำกำลังลอยกลับมาประกบติดกัน...";
+
+      const cols = 3, rows = 4;
+      const pts = new Array();
+      for (let r = 0; r <= rows; r++) {
+        const rowArr = new Array();
+        for (let c = 0; c <= cols; c++) {
+          let px = (c / cols) * 100;
+          let py = (r / rows) * 100;
+          if (c > 0 && c < cols) px += (Math.random() - 0.5) * 16;
+          if (r > 0 && r < rows) py += (Math.random() - 0.5) * 14;
+          rowArr.push({ x: px.toFixed(1), y: py.toFixed(1) });
+        }
+        pts.push(rowArr);
+      }
+
+      const shards = new Array();
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const p1 = pts[r][c], p2 = pts[r][c + 1], p3 = pts[r + 1][c + 1], p4 = pts[r + 1][c];
+          const polyA = p1.x + '% ' + p1.y + '%, ' + p2.x + '% ' + p2.y + '%, ' + p3.x + '% ' + p3.y + '%';
+          const polyB = p1.x + '% ' + p1.y + '%, ' + p3.x + '% ' + p3.y + '%, ' + p4.x + '% ' + p4.y + '%';
+          const polys = new Array(polyA, polyB);
+
+          for (let k = 0; k < 2; k++) {
+            const el = document.createElement('div');
+            el.className = 'glass-shard';
+            el.style.clipPath = 'polygon(' + polys[k] + ')';
+            el.style.webkitClipPath = 'polygon(' + polys[k] + ')';
+
+            const ang = Math.random() * Math.PI * 2;
+            const dist = 65 + Math.random() * 95;
+            const dx = Math.cos(ang) * dist;
+            const dy = Math.sin(ang) * dist;
+            const rot = (Math.random() - 0.5) * 170;
+            const sc = 0.55 + Math.random() * 0.35;
+
+            el.style.transform = 'translate3d(' + dx + 'px, ' + dy + 'px, 0) rotate(' + rot + 'deg) scale(' + sc + ')';
+            el.style.opacity = '0.82';
+            board.appendChild(el);
+            shards.push(el);
+          }
+        }
+      }
+
+      for (let i = shards.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = shards[i]; shards[i] = shards[j]; shards[j] = tmp;
+      }
+
+      let idx = 0;
+      pzAutoTimer = setInterval(function() {
+        if (idx >= shards.length) {
+          clearInterval(pzAutoTimer);
+          setTimeout(function() {
+            board.classList.add('healed');
+            document.getElementById('pzHint').innerHTML = "<b style='color:#fcf6ba;'>✨ ภาพความทรงจำของเรากลับมาสมบูรณ์แล้ว</b>";
+            document.getElementById('btn6').classList.remove('hide');
+            triggerBurst(window.innerWidth / 2, window.innerHeight * 0.42);
+          }, 500);
+          return;
+        }
+        shards[idx].classList.add('joined');
+        idx++;
+      }, 210);
+    }
 
     function switchScene(step) {
       activeSceneNum = step;
@@ -373,7 +479,7 @@
     }
 
     function launchNewYearHologram() {
-      activeSceneNum = 6;
+      activeSceneNum = 7;
       document.getElementById('cinemaCanvas').style.pointerEvents = 'auto';
       document.getElementById('stageBox').style.opacity = '0';
       setTimeout(function() {
@@ -444,9 +550,9 @@
     }
 
     let rY = 0, rX = 0.1, drag = false, lx = 0, ly = 0;
-    window.addEventListener('pointerdown', function(e) { if (activeSceneNum === 6) { drag = true; lx = e.clientX; ly = e.clientY; } });
+    window.addEventListener('pointerdown', function(e) { if (activeSceneNum === 7) { drag = true; lx = e.clientX; ly = e.clientY; } });
     window.addEventListener('pointerup', function() { drag = false; });
-    window.addEventListener('pointermove', function(e) { if (!drag || activeSceneNum !== 6) return; rY += (e.clientX - lx) * 0.008; rX = Math.max(-0.5, Math.min(0.5, rX + (e.clientY - ly) * 0.007)); lx = e.clientX; ly = e.clientY; });
+    window.addEventListener('pointermove', function(e) { if (!drag || activeSceneNum !== 7) return; rY += (e.clientX - lx) * 0.008; rX = Math.max(-0.5, Math.min(0.5, rX + (e.clientY - ly) * 0.007)); lx = e.clientX; ly = e.clientY; });
 
     function renderCinema(now) {
       requestAnimationFrame(renderCinema);
@@ -473,7 +579,7 @@
         }
       }
 
-      if (activeSceneNum === 6) {
+      if (activeSceneNum === 7) {
         if (holoEpoch === 0) { holoEpoch = now; buildHoloHeart(); }
         const el = (now - holoEpoch) / 1000; if (!drag) rY += 0.006;
         const cY = Math.cos(rY), sY = Math.sin(rY), cX = Math.cos(rX), sX = Math.sin(rX);
