@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>WA &amp; JANE — 200K Cinematic Exhibition</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    :root { --gold: #f7e7ce; --amber: #d4af37; --rose: #ff758f; --cyan: #7dd3fc; --glass: rgba(14, 10, 18, 0.78); }
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      min-height: 100vh; background: #040308; color: #f8fafc; font-family: 'IBM Plex Sans Thai', sans-serif;
+      overflow: hidden; display: flex; justify-content: center; align-items: center; padding: 14px; position: relative; touch-action: none;
+    }
+    canvas#cinemaCanvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; }
+
+    /* แถบสถานะด้านบนสไตล์ Exhibition */
+    .hud-header { position: fixed; top: 14px; width: 92%; max-width: 480px; z-index: 30; display: flex; justify-content: space-between; align-items: center; }
+    .ex-badge { font-family: 'Cinzel', serif; font-size: 0.85rem; letter-spacing: 3px; color: var(--gold); background: rgba(255,255,255,0.05); backdrop-filter: blur(12px); padding: 6px 14px; border-radius: 50px; border: 1px solid rgba(212,175,55,0.35); }
+    .music-pill { display: flex; align-items: center; gap: 7px; background: rgba(255,255,255,0.07); backdrop-filter: blur(12px); border: 1px solid rgba(212,175,55,0.35); color: var(--gold); padding: 6px 14px; border-radius: 50px; font-size: 0.75rem; cursor: pointer; }
+    .wave { display: flex; align-items: center; gap: 2px; height: 12px; }
+    .wave span { width: 2px; height: 4px; background: var(--gold); border-radius: 2px; }
+    .music-pill.playing .wave span { animation: waveAnim 0.55s ease-in-out infinite alternate; }
+    .music-pill.playing .wave span:nth-child(2) { animation-delay: 0.15s; }
+    .music-pill.playing .wave span:nth-child(3) { animation-delay: 0.3s; }
+    @keyframes waveAnim { 0% { height: 3px; } 100% { height: 12px; } }
+
+    /* หน้าเปิดม่านวงแหวนดาราจักร (Portal Intro) */
+    .portal-screen {
+      position: fixed; inset: 0; z-index: 40; background: radial-gradient(circle at center, rgba(20,12,28,0.85), #040308 85%);
+      display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 24px; transition: opacity 1s ease, transform 1s ease;
+    }
+    .portal-screen.opened { opacity: 0; transform: scale(1.15); pointer-events: none; }
+    .portal-ring {
+      width: 116px; height: 116px; border-radius: 50%; margin-bottom: 22px; cursor: pointer; position: relative;
+      border: 1.5px dashed rgba(212,175,55,0.7); display: flex; justify-content: center; align-items: center;
+      animation: spinRing 12s linear infinite; box-shadow: 0 0 40px rgba(212,175,55,0.25);
+    }
+    @keyframes spinRing { 100% { transform: rotate(360deg); } }
+    .portal-core {
+      width: 82px; height: 82px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #fcf6ba, #d4af37, #785a12);
+      display: flex; justify-content: center; align-items: center; font-family: 'Cinzel', serif; font-size: 1.35rem; font-weight: 700; color: #140a04;
+      animation: counterSpin 12s linear infinite; box-shadow: 0 0 25px rgba(252,246,186,0.6);
+    }
+    @keyframes counterSpin { 100% { transform: rotate(-360deg); } }
+    .portal-sub { font-family: 'Cinzel', serif; font-size: 0.85rem; letter-spacing: 4px; color: var(--rose); margin-bottom: 6px; }
+    .portal-title { font-size: 1.65rem; font-weight: 600; color: var(--gold); margin-bottom: 8px; }
+    .portal-hint { font-size: 0.8rem; color: rgba(255,255,255,0.6); font-weight: 300; }
+    .stage-box { position: relative; z-index: 10; width: 100%; max-width: 445px; margin-top: 28px; transition: opacity 0.9s ease; }
+    .holo-card {
+      background: var(--glass); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255,255,255,0.14); border-top: 1px solid rgba(252,246,186,0.45);
+      border-radius: 28px; padding: 24px 18px; text-align: center; position: relative;
+      box-shadow: 0 30px 70px rgba(0,0,0,0.9), inset 0 0 30px rgba(212,175,55,0.06);
+      display: none; opacity: 0; transform: translateY(18px); transition: 0.65s cubic-bezier(0.22,1,0.36,1);
+    }
+    .holo-card.active { display: block; opacity: 1; transform: translateY(0); }
+
+    .fast-btn {
+      position: absolute; top: 14px; right: 16px; background: rgba(212,175,55,0.14); border: 1px solid rgba(212,175,55,0.45);
+      color: var(--gold); font-size: 0.68rem; padding: 4px 10px; border-radius: 20px; cursor: pointer; z-index: 5; transition: 0.2s;
+    }
+    .fast-btn.done { opacity: 0; pointer-events: none; }
+
+    .scene-tag { font-family: 'Cinzel', serif; font-size: 0.78rem; letter-spacing: 3px; color: var(--amber); margin-bottom: 4px; }
+    h1 { font-size: 1.68rem; font-weight: 600; color: #fff; margin-bottom: 6px; }
+    h2 { font-size: 1.22rem; font-weight: 500; color: var(--gold); margin-bottom: 6px; }
+    .gold-sep { width: 50px; height: 1.5px; background: linear-gradient(90deg, transparent, var(--amber), transparent); margin: 10px auto 14px; }
+    .story-txt { font-size: 0.9rem; font-weight: 300; line-height: 1.8; color: #e2e8f0; min-height: 72px; margin-bottom: 14px; white-space: pre-line; cursor: pointer; }
+    .cur { display: inline-block; width: 1.5px; height: 1em; background: var(--gold); vertical-align: middle; margin-left: 3px; animation: blink 0.8s infinite; }
+    @keyframes blink { 0%,49% { opacity: 1; } 50%,100% { opacity: 0; } }
+
+    /* ห้องแชทสไตล์ iOS Glassmorphism */
+    .ios-chat {
+      width: 100%; height: 255px; background: rgba(6, 6, 12, 0.72); border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 22px; padding: 12px; margin-bottom: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; text-align: left; scroll-behavior: smooth; cursor: pointer;
+    }
+    .ios-chat.rain-theme { background: linear-gradient(180deg, rgba(15, 23, 42, 0.75), rgba(9, 13, 26, 0.88)); border-color: rgba(125, 211, 252, 0.25); }
+    .date-pill { align-self: center; font-size: 0.65rem; color: rgba(255,255,255,0.55); background: rgba(255,255,255,0.07); padding: 3px 10px; border-radius: 20px; margin: 3px 0; }
+    .reply-note { align-self: flex-end; font-size: 0.64rem; color: var(--rose); margin-bottom: -4px; padding-right: 4px; }
+    .bbl { max-width: 80%; padding: 8px 13px; border-radius: 18px; font-size: 0.85rem; line-height: 1.42; animation: slideMsg 0.35s ease forwards; }
+    @keyframes slideMsg { from { opacity: 0; transform: translateY(8px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .bbl.me { align-self: flex-end; background: linear-gradient(135deg, #e11d48, #9f1239); color: #fff; border-bottom-right-radius: 4px; }
+    .rain-theme .bbl.me { background: linear-gradient(135deg, #0284c7, #1d4ed8); }
+    .bbl.jane { align-self: flex-start; background: rgba(255,255,255,0.1); color: #f8fafc; border-bottom-left-radius: 4px; }
+    .bbl.emo { background: transparent !important; border: none !important; font-size: 1.5rem; padding: 2px 4px; }
+
+    /* จำลองพิมพ์แล้วกด Backspace ลบออก */
+    .backspace-box { width: 100%; background: rgba(8,8,14,0.82); border: 1px solid rgba(255,255,255,0.14); border-radius: 22px; padding: 14px; margin-bottom: 14px; text-align: left; cursor: pointer; }
+    .faded-log { min-height: 135px; display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+    .faded-msg { align-self: flex-end; max-width: 90%; padding: 7px 12px; border-radius: 15px; border: 1px dashed rgba(255,255,255,0.28); background: rgba(255,255,255,0.04); color: rgba(248,250,252,0.7); font-size: 0.81rem; line-height: 1.4; }
+    .input-mock { display: flex; align-items: center; justify-content: space-between; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.18); border-radius: 50px; padding: 8px 14px; font-size: 0.82rem; color: var(--gold); min-height: 38px; }
+    .mock-status { font-size: 0.67rem; color: rgba(255,255,255,0.5); margin-top: 6px; text-align: right; font-style: italic; }
+
+    .btn-cinema { width: 100%; padding: 13px 22px; border: none; border-radius: 50px; background: linear-gradient(135deg, #fcf6ba, #d4af37); color: #140a04; font-family: 'IBM Plex Sans Thai', sans-serif; font-size: 0.92rem; font-weight: 600; cursor: pointer; box-shadow: 0 8px 25px rgba(212,175,55,0.35); transition: 0.3s; }
+    .btn-cinema.hide { opacity: 0; pointer-events: none; }
+    .step-dots { display: flex; justify-content: center; gap: 6px; margin-top: 12px; }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.2); }
+    .dot.on { width: 18px; border-radius: 10px; background: var(--amber); }
+
+    /* ฉากจบปีใหม่ 3D Hologram Heart */
+    .ny-stage { position: fixed; inset: 0; z-index: 25; display: none; flex-direction: column; justify-content: space-between; align-items: center; padding: 66px 16px 18px; pointer-events: none; opacity: 0; transition: opacity 1.4s ease; }
+    .ny-stage.show { display: flex; opacity: 1; }
+    .ny-title { text-align: center; }
+    .ny-title .en { font-family: 'Cinzel', serif; font-size: 0.95rem; letter-spacing: 4px; color: var(--rose); }
+    .ny-title h1 { font-size: 1.72rem; color: var(--gold); text-shadow: 0 0 25px rgba(212,175,55,0.65); }
+    .ny-title p { font-size: 0.84rem; color: #e2e8f0; font-weight: 300; }
+    .ny-panel { pointer-events: auto; width: 100%; max-width: 440px; background: rgba(12,10,18,0.86); backdrop-filter: blur(20px); border: 1px solid rgba(212,175,55,0.35); border-radius: 26px; padding: 16px 18px; text-align: center; box-shadow: 0 25px 60px rgba(0,0,0,0.92); }
+    .ny-panel p { font-size: 0.85rem; line-height: 1.62; color: #f8fafc; font-weight: 300; margin-bottom: 10px; }
+    .reply-box { display: flex; gap: 6px; margin-top: 8px; }
+    .reply-box input { flex: 1; padding: 9px 14px; border-radius: 50px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.5); color: #fff; font-family: 'IBM Plex Sans Thai', sans-serif; font-size: 0.82rem; outline: none; }
+    .reply-box button { padding: 9px 16px; border-radius: 50px; border: 1px solid var(--amber); background: transparent; color: var(--gold); font-size: 0.8rem; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <canvas id="cinemaCanvas"></canvas>
+  <audio id="bgAudio" src="song.mp3" preload="auto" loop></audio>
+
+  <!-- หน้าเปิดม่านวงแหวนดาราจักร -->
+  <div class="portal-screen" id="portalScreen">
+    <div class="portal-ring" onclick="enterExhibition()">
+      <div class="portal-core">W&amp;J</div>
+    </div>
+    <div class="portal-sub">DIGITAL EXHIBITION</div>
+    <div class="portal-title">ถึง... เจน</div>
+    <div class="portal-hint">แตะวงแหวนสีทองเพื่อเปิดเรื่องราวและเริ่มเพลง</div>
+  </div>
+
+  <header class="hud-header">
+    <div class="ex-badge">WA &bull; JANE</div>
+    <button class="music-pill" id="musicBtn" onclick="toggleAudio()">
+      <div class="wave"><span></span><span></span><span></span></div>
+      <span id="musicLbl">เปิดเพลง</span>
+    </button>
+  </header>
+
+  <main class="stage-box" id="stageBox">
+    <!-- บทที่ 1 -->
+    <section class="holo-card active" id="step1">
+      <button class="fast-btn" id="fast1" onclick="instantComplete(1)">เร่งข้อความ ⏩</button>
+      <div class="scene-tag">SCENE 01 &bull; PROLOGUE</div>
+      <h1>ถึง... เจน</h1>
+      <div class="gold-sep"></div>
+      <div class="story-txt" id="txt1" onclick="instantComplete(1)"></div>
+      <button class="btn-cinema hide" id="btn1" onclick="switchScene(2)">ย้อนดูวันแรกที่เราเจอกัน</button>
+      <div class="step-dots"><div class="dot on"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+    </section>
+
+    <!-- บทที่ 2 (ฉากกลีบซากุระ) -->
+    <section class="holo-card" id="step2">
+      <button class="fast-btn" id="fast2" onclick="instantComplete(2)">แสดงแชททั้งหมด ⏩</button>
+      <div class="scene-tag">SCENE 02 &bull; 20 OCTOBER</div>
+      <h2>จำได้ไหมวันแรกที่เราเจอกัน...</h2>
+      <div class="gold-sep"></div>
+      <div class="story-txt" id="txt2" style="min-height:46px; margin-bottom:8px;" onclick="instantComplete(2)"></div>
+      <div class="ios-chat" id="chatBox1" onclick="instantComplete(2)"></div>
+      <button class="btn-cinema hide" id="btn2" onclick="switchScene(3)">วันที่เธอเดินจากไป</button>
+      <div class="step-dots"><div class="dot"></div><div class="dot on"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+    </section>
+
+    <!-- บทที่ 3 (ฉากสายฝนความคิดถึง) -->
+    <section class="holo-card" id="step3">
+      <button class="fast-btn" id="fast3" onclick="instantComplete(3)">แสดงแชททั้งหมด ⏩</button>
+      <div class="scene-tag">SCENE 03 &bull; 14 DECEMBER</div>
+      <h2>วันที่เธอจากไป... กับข้อความของวา</h2>
+      <div class="gold-sep"></div>
+      <div class="story-txt" id="txt3" style="min-height:46px; margin-bottom:8px;" onclick="instantComplete(3)"></div>
+      <div class="ios-chat rain-theme" id="chatBox2" onclick="instantComplete(3)"></div>
+      <button class="btn-cinema hide" id="btn3" onclick="switchScene(4)">ข้อความที่ส่งไปไม่ถึงเธอ</button>
+      <div class="step-dots"><div class="dot"></div><div class="dot"></div><div class="dot on"></div><div class="dot"></div><div class="dot"></div></div>
+    </section>
+
+    <!-- บทที่ 4 (จำลองพิมพ์แล้วกดลบออกทีละตัว) -->
+    <section class="holo-card" id="step4">
+      <button class="fast-btn" id="fast4" onclick="instantComplete(4)">แสดงทั้งหมด ⏩</button>
+      <div class="scene-tag">SCENE 04 &bull; UNSENT DRAFTS</div>
+      <h2>ความในใจที่พิมพ์... แต่ไม่กล้าส่ง</h2>
+      <div class="gold-sep"></div>
+      <div class="backspace-box" onclick="instantComplete(4)">
+        <div class="faded-log" id="fadedLog"></div>
+        <div class="input-mock">
+          <span id="mockInput" style="color:rgba(255,255,255,0.4);">กำลังพิมพ์ความในใจ...</span>
+          <span style="opacity:0.4;">ส่ง</span>
+        </div>
+        <div class="mock-status" id="mockStatus">พิมพ์ไว้ทุกคืน... แต่สุดท้ายก็กดลบออก</div>
+      </div>
+      <button class="btn-cinema hide" id="btn4" onclick="switchScene(5)">อ่านต่ออีกนิดนะ</button>
+      <div class="step-dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot on"></div><div class="dot"></div></div>
+    </section>
+
+    <!-- บทที่ 5 -->
+    <section class="holo-card" id="step5">
+      <button class="fast-btn" id="fast5" onclick="instantComplete(5)">เร่งข้อความ ⏩</button>
+      <div class="scene-tag">SCENE 05 &bull; APOLOGY &amp; PROMISE</div>
+      <h2>เค้าขอโทษนะเธอ...</h2>
+      <div class="gold-sep"></div>
+      <div class="story-txt" id="txt5" onclick="instantComplete(5)"></div>
+      <button class="btn-cinema hide" id="btn5" onclick="launchNewYearHologram()">เปิดคำอวยพรปีใหม่ถึงเจน</button>
+      <div class="step-dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot on"></div></div>
+    </section>
+  </main>
+
+  <!-- ฉากจบปีใหม่: หัวใจโฮโลแกรม 3 มิติประกอบร่างจากข้อความเก่า 150 ข้อความ -->
+  <div class="ny-stage" id="nyStage">
+    <div class="ny-title">
+      <div class="en">HAPPY NEW YEAR</div>
+      <h1>สวัสดีปีใหม่นะเจน 🤍</h1>
+      <p>ข้ามปีใหม่นี้ไป เค้าก็ยังรอเธอกลับมาไปเรื่อย ๆ นะ (ใช้นิ้วหมุนหัวใจ 3D ได้)</p>
+    </div>
+    <div class="ny-panel">
+      <p id="nyWishText">
+        ขอให้ปีใหม่นี้เป็นปีที่ใจดีกับเธอที่สุด มีรอยยิ้มที่สดใสในทุก ๆ วัน<br>
+        และไม่ว่าเวลาจะผ่านไปนานแค่ไหน... เค้าก็ยังรอเธอกลับมาเริ่มต้นใหม่ด้วยกันเสมอ
+      </p>
+      <button class="btn-cinema" onclick="confirmNewYearChance()">ให้โอกาสกลับมาคุยกันในปีใหม่นี้ 🤍</button>
+      <div class="reply-box">
+        <input type="text" id="janeReplyInput" placeholder="พิมพ์ข้อความถึงเค้าแล้วแคปส่งกลับได้นะ...">
+        <button onclick="saveJaneReply()">บันทึก</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    const sceneScripts = {
+      1: "เค้าตั้งใจสร้างนิทรรศการความทรงจำตรงนี้ขึ้นมาให้เธอโดยเฉพาะเลยนะ...\nไม่ได้อยากจะกวนใจหรือกดดันอะไรเธอเลย\nแค่อยากขอเวลาสักไม่กี่นาที ให้เธอได้ลองอ่านความรู้สึกทั้งหมดจากใจเค้า",
+      2: "จำได้ไหมวันแรกที่เราคุยกัน...\nวันที่ 20 ตุลาคม ตอน 18:51 น. วันที่เค้าเป็นฝ่ายทักไปตอบสตอรี่เธอเอง",
+      3: "จนมาถึงวันที่เธอพิมพ์ข้อความบอกลาเค้า...\nและทุกวันที่ผ่านมา เค้าก็ยังคงทักไปบอกมอนิ่ง บอกให้เธอกินข้าว และรอเธออยู่ตรงนี้เสมอ",
+      5: "เค้าขอโทษจริง ๆ นะเธอ... ที่ผ่านมาทำตัวไม่น่ารักและดูแลความรู้สึกของเธอได้ไม่ดีพอ\nตั้งแต่วันที่ไม่มีเธอ เค้าถึงรู้ว่าเธอสำคัญกับชีวิตเค้ามากแค่ไหน\nและในวาระที่กำลังจะก้าวเข้าสู่ปีใหม่นี้ เค้ามีสิ่งหนึ่งอยากบอกเธอ..."
+    };
+
+    const chatOct20 = new Array(
+      { t: 'date', s: '20 ต.ค. 18:51' }, { t: 'tag', s: 'คุณตอบกลับสตอรี่ของเขา' },
+      { t: 'me', s: 'อุ้ยยน่ารักจังคับ' }, { t: 'jane', s: '👉👈', e: true },
+      { t: 'jane', s: 'อุ้ยตกใจหมดเลยค่ะ ว่าใครทักมา555' }, { t: 'me', s: 'ใครทักมาล่ะ 😆😆' },
+      { t: 'jane', s: 'กรี๊ดค่ะ ไม่คิดว่าจะฟอลกลับ' }, { t: 'me', s: 'กรี๊ดอารายย' },
+      { t: 'jane', s: 'อย่าชมเยอะเดะแฟนพี่หึง😆' }, { t: 'me', s: 'พี่โสดนะ ไม่มีของใคร ดูโน้ตพี่ดิ' },
+      { t: 'jane', s: 'มาคงมาขาย👉👈' }, { t: 'me', s: 'ช่ายย เหงามั่กๆ มาอยู่ข้างๆนี่มา อะหยอกกก' },
+      { t: 'jane', s: 'อ่ะย้อเย้นนนน' }, { t: 'me', s: 'มากอดมา 🫣😛' },
+      { t: 'jane', s: 'ขนาดนี้มาหอมที!!!!' }, { t: 'me', s: 'มากอดเค้าเลย 🫣😛' },
+      { t: 'jane', s: 'มากงมากอด🫣 มาหอมแก้มที😆' }, { t: 'me', s: 'มาสิคะะอ้วน ขอกอดที' }
+    );
+
+    const chatDec14 = new Array(
+      { t: 'jane', s: 'ต่างคนต่างไปโตกันมั้ยวา' }, { t: 'jane', s: 'ไม่ใช่การอยู่ด้วยมันไม่โตนะ แต่เราโตไม่ทันกันจริงๆ' },
+      { t: 'jane', s: 'ถ้ามันใช่สักวันมันจะกลับมาหากัน' }, { t: 'jane', s: 'แค่วันนี้เจนเด็กไปส่วนวาโตไป' },
+      { t: 'jane', s: 'เจนรักวาตลอดนะ แต่รึเราไม่เข้ากัน?' }, { t: 'jane', s: 'เจนอยากอยู่กับวามากๆ เจนพยายามปรับความเข้าใจตัวเอง' },
+      { t: 'jane', s: 'เพราะอยากมีวา เจนลังเลนะวา รึเราไม่ควรไปต่อ' }, { t: 'date', s: '14 ธ.ค. 07:44' },
+      { t: 'me', s: 'มอนิ่งง💖 😚' }, { t: 'date', s: '14 ธ.ค. 09:38' },
+      { t: 'tag', s: 'คุณตอบกลับสตอรี่ของเขา' }, { t: 'me', s: 'ดูแก้มมมจิ😍😍' },
+      { t: 'date', s: '14 ธ.ค. 11:00' }, { t: 'me', s: 'กินข้าวด้วยนะะ เดะจะปวดท้องเอาา เป็นห่วงรู้มั้ยย' },
+      { t: 'date', s: '14 ธ.ค. 16:49' }, { t: 'me', s: 'คิดถึงจางงเลยยย' },
+      { t: 'date', s: '15 ธ.ค. 07:48' }, { t: 'me', s: 'มอนิ่งงงค้าบบ กินข้าวด้วยนะ เดี๋ยวปวดท้อง' },
+      { t: 'date', s: 'พุธ 00:47 น.' }, { t: 'me', s: 'เจนรอวาแปป นอนแย้วหยอ 🥺 ฝันดีน้าาาา' },
+      { t: 'date', s: 'พฤหัส 23:10 น.' }, { t: 'me', s: 'นอนก่อนนะฝันดีน้าาา' }, { t: 'me', s: 'เค้าคิดถึงเธอนะ🥺' }
+    );
+
+    const unsentLines = new Array(
+      "ทุกคืนที่ไม่มีเธออยู่ข้าง ๆ โลกของเค้ามันเงียบเหงามากเลยรู้ไหม",
+      "เค้ายังเปิดอ่านแชทเก่าของเราซ้ำ ๆ และรอการแจ้งเตือนจากเธอทุกวัน",
+      "ไม่ว่าที่ผ่านมาเราจะต้องห่างกันเพราะอะไร เค้าพร้อมจะปรับปรุงตัวและโตไปพร้อมกับเธอ",
+      "ขอแค่เธอยังไม่ลืมกัน... กลับมาเริ่มต้นใหม่กับเค้าอีกครั้งได้ไหมเจน",
+      "เค้ายังรักและรอการกลับมาของเธออยู่ตรงนี้เสมอเลยนะ 🥺🤍"
+    );
+    let tTimer = null, cTimer = null, dTimer = null, bsTimer = null;
+    let activeSceneNum = 0; // 0=Portal, 1=Intro, 2=Sakura, 3=Rain, 4=Drafts, 5=Apology, 6=NewYearHologram
+
+    function toggleAudio() {
+      const a = document.getElementById('bgAudio'), b = document.getElementById('musicBtn'), l = document.getElementById('musicLbl');
+      if (a.paused) { a.play().then(function() { b.classList.add('playing'); l.textContent = "กำลังเล่น"; }).catch(function() {}); }
+      else { a.pause(); b.classList.remove('playing'); l.textContent = "เปิดเพลง"; }
+    }
+
+    function enterExhibition() {
+      document.getElementById('portalScreen').classList.add('opened');
+      if (document.getElementById('bgAudio').paused) toggleAudio();
+      triggerBurst(window.innerWidth / 2, window.innerHeight / 2);
+      activeSceneNum = 1;
+      setTimeout(function() { startTyping(1); }, 400);
+    }
+
+    // ระบบเร่งข้อความให้จบในหน้านั้นทันที โดยไม่ข้ามหน้าไปเฉย ๆ
+    function instantComplete(step) {
+      clearInterval(tTimer); clearInterval(cTimer); clearTimeout(dTimer); clearInterval(bsTimer);
+      const fastBtn = document.getElementById('fast' + step);
+      if (fastBtn) fastBtn.classList.add('done');
+
+      if (step === 1 || step === 5) {
+        document.getElementById('txt' + step).textContent = sceneScripts[step];
+        document.getElementById('btn' + step).classList.remove('hide');
+      } else if (step === 2) {
+        document.getElementById('txt2').textContent = sceneScripts[2];
+        fillChatNow('chatBox1', chatOct20);
+        document.getElementById('btn2').classList.remove('hide');
+      } else if (step === 3) {
+        document.getElementById('txt3').textContent = sceneScripts[3];
+        fillChatNow('chatBox2', chatDec14);
+        document.getElementById('btn3').classList.remove('hide');
+      } else if (step === 4) {
+        const log = document.getElementById('fadedLog'); log.innerHTML = '';
+        for (let k = 0; k < unsentLines.length; k++) {
+          const item = document.createElement('div'); item.className = 'faded-msg'; item.textContent = unsentLines[k]; log.appendChild(item);
+        }
+        const inp = document.getElementById('mockInput');
+        inp.textContent = "ไม่กล้ากดส่ง..."; inp.style.color = "rgba(255,255,255,0.4)";
+        document.getElementById('mockStatus').textContent = "✕ ลบข้อความทั้งหมดแล้ว (ส่งไปไม่ถึงเธอสักที...)";
+        document.getElementById('btn4').classList.remove('hide');
+      }
+    }
+
+    function makeBubble(it) {
+      const d = document.createElement('div');
+      if (it.t === 'date') { d.className = 'date-pill'; d.textContent = it.s; }
+      else if (it.t === 'tag') { d.className = 'reply-note'; d.textContent = it.s; }
+      else { d.className = 'bbl ' + it.t + (it.e ? ' emo' : ''); d.textContent = it.s; }
+      return d;
+    }
+
+    function fillChatNow(boxId, list) {
+      const box = document.getElementById(boxId); box.innerHTML = '';
+      for (let i = 0; i < list.length; i++) box.appendChild(makeBubble(list[i]));
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function startTyping(step) {
+      clearInterval(tTimer); clearInterval(cTimer); clearTimeout(dTimer); clearInterval(bsTimer);
+      const btn = document.getElementById('btn' + step), fast = document.getElementById('fast' + step);
+      if (btn) btn.classList.add('hide');
+      if (fast) fast.classList.remove('done');
+      if (step === 4) { runBackspaceDrafts(); return; }
+
+      const box = document.getElementById('txt' + step), str = sceneScripts[step];
+      box.innerHTML = '<span class="cur"></span>';
+      let i = 0;
+      tTimer = setInterval(function() {
+        if (i < str.length) { box.innerHTML = str.substring(0, i + 1) + '<span class="cur"></span>'; i++; }
+        else {
+          clearInterval(tTimer);
+          if (step === 2) streamChat('chatBox1', chatOct20, 'btn2', 'fast2', 1350);
+          else if (step === 3) streamChat('chatBox2', chatDec14, 'btn3', 'fast3', 1300);
+          else { if (btn) btn.classList.remove('hide'); if (fast) fast.classList.add('done'); }
+        }
+      }, 38);
+    }
+
+    function streamChat(boxId, list, btnId, fastId, ms) {
+      const box = document.getElementById(boxId); box.innerHTML = '';
+      let i = 0;
+      function push() {
+        if (i >= list.length) { clearInterval(cTimer); document.getElementById(btnId).classList.remove('hide'); document.getElementById(fastId).classList.add('done'); return; }
+        box.appendChild(makeBubble(list[i])); box.scrollTop = box.scrollHeight; i++;
+      }
+      push(); cTimer = setInterval(push, ms);
+    }
+
+    // จำลองการพิมพ์ข้อความลงช่องแชทแล้วค่อย ๆ กด Backspace ลบออกทีละตัวอักษรจริง ๆ
+    function runBackspaceDrafts() {
+      const log = document.getElementById('fadedLog'), inp = document.getElementById('mockInput'), st = document.getElementById('mockStatus');
+      log.innerHTML = ''; let idx = 0;
+
+      function writeAndErase() {
+        if (idx >= unsentLines.length) {
+          inp.textContent = "ไม่กล้ากดส่ง..."; inp.style.color = "rgba(255,255,255,0.4)";
+          st.textContent = "✕ ลบข้อความทั้งหมดแล้ว (ส่งไปไม่ถึงเธอสักที...)";
+          document.getElementById('btn4').classList.remove('hide'); document.getElementById('fast4').classList.add('done'); return;
+        }
+        const sentence = unsentLines[idx]; inp.style.color = "#fff"; let c = 0;
+        bsTimer = setInterval(function() {
+          if (c < sentence.length) {
+            inp.innerHTML = sentence.substring(0, c + 1) + '<span class="cur"></span>'; c++;
+          } else {
+            clearInterval(bsTimer);
+            dTimer = setTimeout(function() {
+              // กด Backspace ลบถอยหลังอย่างรวดเร็ว
+              bsTimer = setInterval(function() {
+                if (c > 0) {
+                  c -= 3;
+                  inp.innerHTML = sentence.substring(0, Math.max(0, c)) + '<span class="cur"></span>';
+                } else {
+                  clearInterval(bsTimer);
+                  const faded = document.createElement('div'); faded.className = 'faded-msg'; faded.textContent = sentence;
+                  log.appendChild(faded); inp.textContent = ""; idx++;
+                  dTimer = setTimeout(writeAndErase, 250);
+                }
+              }, 22);
+            }, 450);
+          }
+        }, 26);
+      }
+      writeAndErase();
+    }
+
+    function switchScene(step) {
+      activeSceneNum = step;
+      const cards = document.querySelectorAll('.holo-card');
+      for (let i = 0; i < cards.length; i++) cards[i].classList.remove('active');
+      document.getElementById('step' + step).classList.add('active');
+      startTyping(step);
+    }
+
+    function launchNewYearHologram() {
+      activeSceneNum = 6;
+      document.getElementById('stageBox').style.opacity = '0';
+      setTimeout(function() {
+        document.getElementById('stageBox').style.display = 'none';
+        document.getElementById('nyStage').classList.add('show');
+        triggerBurst(window.innerWidth / 2, window.innerHeight * 0.35);
+      }, 850);
+    }
+
+    function confirmNewYearChance() {
+      const n = document.getElementById('janeReplyInput').value.trim();
+      document.getElementById('nyWishText').innerHTML = "<b style='color:#fcf6ba;'>ขอบคุณที่ให้โอกาสเค้านะเจน 🤍</b><br>" + (n ? "ข้อความจากเธอ: \"" + n + "\"<br>" : "") + "<span style='color:#ff758f;font-size:0.78rem;'>📸 แคปหน้าจอหัวใจโฮโลแกรมนี้ส่งกลับมาให้เค้าหน่อยนะ</span>";
+      triggerBurst(window.innerWidth / 2, window.innerHeight * 0.35);
+    }
+
+    function saveJaneReply() {
+      const n = document.getElementById('janeReplyInput').value.trim(); if (!n) return;
+      document.getElementById('nyWishText').innerHTML = "<b style='color:#ff758f;'>ข้อความจากเจนถึงเค้า:</b><br>\"" + n + "\"<br><span style='color:#fcf6ba;font-size:0.76rem;'>(แคปหน้าจอนี้ส่งให้เค้าได้เลยนะ)</span>";
+      document.getElementById('janeReplyInput').value = '';
+    }
+    const canvas = document.getElementById('cinemaCanvas'), ctx = canvas.getContext('2d');
+    let envParticles = new Array(), holoNodes = new Array(), bursts = new Array(), holoEpoch = 0;
+
+    const hundredMemories = new Array(
+      "อุ้ยยน่ารักจังคับ", "20 ต.ค. 18:51", "อุ้ยตกใจหมดเลยค่ะ", "กรี๊ดค่ะ ไม่คิดว่าจะฟอลกลับ",
+      "พี่โสดนะ ไม่มีของใคร", "เหงาเส้ มาอยู่ข้างๆนี่มา", "มากอดมา 🫣😛", "ขนาดนี้มาหอมที!!!!",
+      "มากอดเค้าเลย 🫣😛", "มาหอมแก้มที😆", "มาสิคะะอ้วน ขอกอดที", "มอนิ่งง💖",
+      "ดูแก้มมมจิ😍😍", "กินข้าวด้วยนะะ", "เดะจะปวดท้องเอาา", "เป็นห่วงรู้มั้ยย",
+      "คิดถึงจางงเลยยย", "มอนิ่งงงค้าบบ", "เจนรอวาแปป", "นอนแย้วหยอ 🥺",
+      "ฝันดีน้าาาา", "กินข้าวยาง", "นอนก่อนนะฝันดีน้าาา", "เค้าคิดถึงเธอนะ🥺",
+      "เจนรักวาตลอดนะ", "ยังรอเธอเสมอ", "สวัสดีปีใหม่นะเจน", "กลับมาเริ่มต้นใหม่นะ",
+      "เค้าขอโทษนะเธอ", "คิดถึงรอยยิ้มเธอ", "อ้วนของเค้า 🤍", "รอเธอกลับมาไปเรื่อยๆ",
+      "Happy New Year", "รักเจนที่สุดเลย", "ยังอยู่ที่เดิมนะ"
+    );
+
+    function initEnv() {
+      canvas.width = window.innerWidth; canvas.height = window.innerHeight; envParticles = new Array();
+      for (let i = 0; i < 85; i++) {
+        envParticles.push({
+          x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+          vx: (Math.random() - 0.5) * 1.2, vy: 1.2 + Math.random() * 2.5,
+          size: 3 + Math.random() * 4, phase: Math.random() * 6.28
+        });
+      }
+    }
+
+    function buildHoloHeart() {
+      holoNodes = new Array();
+      for (let i = 0; i < 150; i++) {
+        const t = (i / 150) * Math.PI * 2, l = (i % 5) - 2, sc = (1 - Math.abs(l) * 0.14) * 0.058;
+        holoNodes.push({
+          sx: (Math.random() - 0.5) * 4.2, sy: (Math.random() - 0.5) * 4.2, sz: (Math.random() - 0.5) * 4.2,
+          vx: (Math.random() - 0.5) * 0.01, vy: (Math.random() - 0.5) * 0.01, vz: (Math.random() - 0.5) * 0.01,
+          tx: 16 * Math.pow(Math.sin(t), 3) * sc,
+          ty: (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * sc + 0.12,
+          tz: l * 0.22, delay: (i / 150) * 1.6, txt: hundredMemories[i % hundredMemories.length], ph: Math.random() * 6.28, g: i % 3 === 0
+        });
+      }
+    }
+
+    function triggerBurst(cx, cy) {
+      const cols = new Array('#fcf6ba', '#d4af37', '#ff758f', '#7dd3fc', '#ffffff');
+      for (let b = 0; b < 5; b++) {
+        setTimeout(function() {
+          const bx = cx + (Math.random() - 0.5) * 180, by = cy + (Math.random() - 0.5) * 120, c = cols[b % 5];
+          for (let i = 0; i < 55; i++) { const a = (i / 55) * 6.28, s = 1.5 + Math.random() * 4.5; bursts.push({ x: bx, y: by, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1, c: c }); }
+        }, b * 380);
+      }
+    }
+
+    let rY = 0, rX = 0.1, drag = false, lx = 0, ly = 0;
+    canvas.addEventListener('pointerdown', function(e) { drag = true; lx = e.clientX; ly = e.clientY; });
+    window.addEventListener('pointerup', function() { drag = false; });
+    window.addEventListener('pointermove', function(e) { if (!drag) return; rY += (e.clientX - lx) * 0.008; rX = Math.max(-0.5, Math.min(0.5, rX + (e.clientY - ly) * 0.007)); lx = e.clientX; ly = e.clientY; });
+
+    function renderCinema(now) {
+      requestAnimationFrame(renderCinema);
+      ctx.fillStyle = activeSceneNum === 3 ? 'rgba(6, 10, 20, 0.35)' : 'rgba(4, 3, 8, 0.35)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // ฉากหลังเปลี่ยนมิติตามบทที่กำลังอ่าน
+      for (let i = 0; i < envParticles.length; i++) {
+        const p = envParticles[i];
+        if (activeSceneNum === 3) {
+          // บทที่ 3: สายฝนความคิดถึงโปรยปราย
+          p.y += p.vy * 3.2; p.x -= 0.8;
+          if (p.y > canvas.height) { p.y = -15; p.x = Math.random() * canvas.width; }
+          ctx.strokeStyle = 'rgba(125, 211, 252, 0.32)'; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + 2, p.y - 14); ctx.stroke();
+        } else if (activeSceneNum === 2) {
+          // บทที่ 2: กลีบซากุระและละอองสีชมพูลอยปลิว
+          p.y += p.vy * 0.65; p.x += Math.sin(now * 0.002 + p.phase) * 0.9;
+          if (p.y > canvas.height) { p.y = -10; p.x = Math.random() * canvas.width; }
+          ctx.fillStyle = 'rgba(255, 117, 143, 0.45)';
+          ctx.beginPath(); ctx.ellipse(p.x, p.y, p.size, p.size * 0.55, p.phase + now * 0.002, 0, 6.28); ctx.fill();
+        } else {
+          // ละอองแสงทองแชมเปญลอยขึ้น
+          p.y -= p.vy * 0.35;
+          if (p.y < -10) { p.y = canvas.height + 10; p.x = Math.random() * canvas.width; }
+          ctx.fillStyle = i % 2 === 0 ? 'rgba(252, 246, 186, 0.35)' : 'rgba(255, 117, 143, 0.3)';
+          ctx.beginPath(); ctx.arc(p.x, p.y, 1.5, 0, 6.28); ctx.fill();
+        }
+      }
+
+      // ฉากจบปีใหม่: ข้อความนับร้อยลอยกระจัดกระจาย -> ปะต่อเป็นหัวใจโฮโลแกรม 3 มิติ
+      if (activeSceneNum === 6) {
+        if (holoEpoch === 0) { holoEpoch = now; buildHoloHeart(); }
+        const el = (now - holoEpoch) / 1000; if (!drag) rY += 0.006;
+        const cY = Math.cos(rY), sY = Math.sin(rY), cX = Math.cos(rX), sX = Math.sin(rX);
+        const pulse = el > 5.8 ? (1 + Math.sin(now * 0.004) * 0.045) : 1;
+        const sv = Math.min(canvas.width, canvas.height) * 0.34 * pulse, cx = canvas.width / 2, cy = canvas.height * 0.44;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+
+        for (let p = 0; p < holoNodes.length; p++) {
+          const m = holoNodes[p];
+          if (el < 2.2) { m.sx += m.vx; m.sy += m.vy; m.sz += m.vz; }
+          let pr = Math.max(0, Math.min(1, (el - (2.2 + m.delay)) / 3.0));
+          const ez = pr < 0.5 ? 4 * pr * pr * pr : 1 - Math.pow(-2 * pr + 2, 3) / 2;
+
+          const x = m.sx + (m.tx - m.sx) * ez, y = m.sy + (m.ty - m.sy) * ez, z = m.sz + (m.tz - m.sz) * ez;
+          const x1 = x * cY - z * sY, z1 = z * cY + x * sY, y2 = y * cX - z1 * sX, z2 = z1 * cX + y * sX;
+          const ps = 4.5 / (4.5 + z2 + 3.4);
+          if (ps > 0) {
+            ctx.globalAlpha = Math.min(1, el) * (0.55 + Math.sin(now * 0.0035 + m.ph) * 0.35) * Math.min(1, ps);
+            ctx.font = (m.g ? '500 ' : '300 ') + Math.max(8, Math.floor(11 * ps)) + 'px "IBM Plex Sans Thai",sans-serif';
+            ctx.fillStyle = m.g ? '#fcf6ba' : '#ff758f';
+            ctx.fillText(m.txt, cx + x1 * sv * ps, cy - y2 * sv * ps);
+          }
+        }
+        if (el > 5.5 && Math.random() < 0.025) triggerBurst(canvas.width * (0.2 + Math.random() * 0.6), canvas.height * (0.18 + Math.random() * 0.3));
+      }
+
+      for (let f = bursts.length - 1; f >= 0; f--) {
+        const fw = bursts[f]; fw.x += fw.vx; fw.y += fw.vy; fw.vy += 0.045; fw.life -= 0.015;
+        if (fw.life <= 0) { bursts.splice(f, 1); continue; }
+        ctx.globalAlpha = fw.life; ctx.fillStyle = fw.c; ctx.beginPath(); ctx.arc(fw.x, fw.y, 2, 0, 6.28); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    window.addEventListener('resize', initEnv); initEnv(); requestAnimationFrame(renderCinema);
+  </script>
+</body>
+</html>
